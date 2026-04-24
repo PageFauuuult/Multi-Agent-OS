@@ -1,0 +1,9 @@
+aliyun:
+  provider: "aliyun"
+  model_name: "qwen-max"
+  api-key: "sk-0b12922d859a4f5da649218f93a95997"
+  base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1"
+
+milvus:
+  db_path: "data_pipeline/ema_os_local.db"
+  collection_name: "ema_docs"

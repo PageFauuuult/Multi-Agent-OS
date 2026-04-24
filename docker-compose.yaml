@@ -1,0 +1,40 @@
+services:
+  # 1. Redis: 用于 Semantic Cache (语义缓存)
+  redis:
+    image: redis/redis-stack-server:latest
+    container_name: ema_redis
+    ports:
+      - "6379:6379"  # 宿主机端口:容器内端口
+    volumes:
+      - redis_data:/data  # 数据持久化，防止重启后缓存丢失
+    command: redis-server --save 60 1 --loglevel warning
+
+  # 2. Prometheus: 采集系统和大模型相关的监控指标
+  prometheus:
+    image: prom/prometheus:v2.45.0
+    container_name: ema_prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      # 将宿主机上的配置文件挂载到容器内
+      - ./observability/prometheus.yaml:/etc/prometheus/prometheus.yml
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+
+  # 3. Grafana: 监控数据的可视化大屏
+  grafana:
+    image: grafana/grafana:10.0.3
+    container_name: ema_grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin  # 设置默认登录密码为 admin
+    volumes:
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus  # 确保 Prometheus 先启动
+
+volumes:
+  # 声明需要持久化存储的数据卷
+  redis_data:
+  grafana_data:

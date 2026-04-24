@@ -1,0 +1,25 @@
+services:
+  # 云端 vLLM 推理引擎
+  vllm_engine:
+    image: vllm/vllm-openai:latest
+    container_name: ema_vllm_prod
+    ports:
+      - "8000:8000"
+    volumes:
+      # 极其重要：挂载 HuggingFace 模型缓存目录
+      # 这样你重启容器时，几十 GB 的模型就不需要重新下载了
+      - ~/.cache/huggingface:/root/.cache/huggingface
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all        # 调度云端服务器上的所有 GPU
+              capabilities: [gpu]
+    command:
+      # vLLM 的核心启动参数
+      - "--model=Qwen/Qwen1.5-7B-Chat"  # 要加载的开源模型名称
+      - "--dtype=auto"                  # 自动选择数据精度（FP16/BF16）
+      - "--api-key=ema-os-secret-key"   # 为你的接口设置一个密码，防止别人白嫖你的云端算力
+      - "--max-model-len=4096"          # 限制最大上下文长度，防止显存 OOM
+      - "--gpu-memory-utilization=0.9"  # 告诉 vLLM：允许你榨干这块显卡 90% 的显存用来做 PagedAttention！

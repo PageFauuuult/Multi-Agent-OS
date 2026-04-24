@@ -1,0 +1,17 @@
+global:
+  scrape_interval: 15s      # 全局配置：每 15 秒去拉取一次数据
+  evaluation_interval: 15s  # 评估报警规则的周期（目前我们主要做监控，这个保持一致即可）
+
+scrape_configs:
+  # 1. 监控 Prometheus 自身（它也是一个系统，也需要看自己的健康状态）
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # 2. 监控你的 EMA-OS (FastAPI 单体应用)
+  - job_name: "ema_os_fastapi"
+    metrics_path: "/metrics" # Prometheus 会去请求你 FastAPI 的 http://.../metrics 接口
+    static_configs:
+      # host.docker.internal 允许 Docker 容器访问你电脑（宿主机）上运行的服务。
+      # 假设接下来你的 FastAPI 核心服务会在本地的 8000 端口启动。
+      - targets: ["host.docker.internal:8000"]
